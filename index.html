@@ -6678,26 +6678,6 @@
 
 
 
-  <!-- TOAST NOTIFIKASI BACK UNTUK KELUAR (MOBILE / HP) -->
-
-
-
-  <div id="toastBackExitNotification" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl pointer-events-none z-[99999] transition-all duration-300 opacity-0 translate-y-4 flex items-center gap-2 border border-slate-700/50">
-
-
-
-    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i>
-
-
-
-    <span>Klik back 1x lagi untuk keluar</span>
-
-
-
-  </div>
-
-
-
   <!-- MODAL INPUT DAFTAR PLAT KENDARAAN -->
 
 
@@ -9132,12 +9112,6 @@
 
 
       daftarNopolSiteSubtitle: document.getElementById('daftarNopolSiteSubtitle'),
-
-
-
-      toastBackExitNotification: document.getElementById('toastBackExitNotification'),
-
-
 
       selectSite: document.getElementById('selectSite'),
 
@@ -17702,19 +17676,7 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
 
     let activeModalStack = [];
 
-
-
     let isProgrammaticBack = false;
-
-
-
-    let lastMenuBackPressTime = 0;
-
-
-
-    let menuBackToastTimeout = null;
-
-
 
     function pushModalStack(modalId) {
 
@@ -17793,52 +17755,6 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
 
 
     }
-
-
-
-    function showDoubleBackExitToast() {
-
-
-
-      const toast = document.getElementById('toastBackExitNotification');
-
-
-
-      if (!toast) return;
-
-
-
-      toast.classList.remove('opacity-0', 'translate-y-4');
-
-
-
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-
-
-      clearTimeout(menuBackToastTimeout);
-
-
-
-      menuBackToastTimeout = setTimeout(() => {
-
-
-
-        toast.classList.remove('opacity-100', 'translate-y-0');
-
-
-
-        toast.classList.add('opacity-0', 'translate-y-4');
-
-
-
-      }, 1500);
-
-
-
-    }
-
-
 
     // Modal Input Plat Kendaraan
 
@@ -32775,32 +32691,19 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-    // ----------------- WINDOW POPSTATE / MOBILE BACK HANDLER ----------------- //
-
-
+    // ----------------- WINDOW POPSTATE / MOBILE MODAL BACK HANDLER ----------------- //
 
     try {
-
-
-
       history.replaceState({ isRoot: true, page: 'dashboard' }, '');
-
-
-
-      history.pushState({ isRoot: true, page: 'dashboard' }, '');
-
-
-
     } catch(e) {}
-
-
 
     window.addEventListener('popstate', (e) => {
       // 0. Jika popup pilih sumber foto sedang terbuka di HP, tutup seketika saat tombol back HP ditekan
       const modalPilihSumber = document.getElementById('modalPilihSumberFoto');
       if (modalPilihSumber && !modalPilihSumber.classList.contains('hidden')) {
+        const psIdx = activeModalStack.lastIndexOf('modalPilihSumberFoto');
+        if (psIdx !== -1) activeModalStack.splice(psIdx, 1);
         closePhotoSourceModal(true);
-        try { history.pushState({ isRoot: true, page: 'dashboard' }, ''); } catch(err) {}
         return;
       }
 
@@ -33042,80 +32945,11 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
       // 2. Jika slider samping terbuka pada layar mobile, tutup slider dahulu
-
-
-
       const leftSlider = document.getElementById('leftSlider');
-
-
-
       if (window.innerWidth < 1024 && leftSlider && !leftSlider.classList.contains('hidden')) {
-
-
-
         toggleSlider();
-
-
-
-        try { history.pushState({ isRoot: true, page: 'dashboard' }, ''); } catch(e) {}
-
-
-
         return;
-
-
-
       }
-
-
-
-      // 3. Posisi Menu Utama: BACK 1x tampilkan notif, BACK 2x keluar
-
-
-
-      const now = Date.now();
-
-
-
-      if (now - lastMenuBackPressTime < 2000) {
-
-
-
-        // Back ke-2 dalam waktu 2 detik: lakukan aksi keluar
-
-
-
-        try { window.close(); } catch(err) {}
-
-
-
-        try { history.go(-1); } catch(err) {}
-
-
-
-      } else {
-
-
-
-        // Back ke-1: dorong kembali state agar tetap di halaman dan tampilkan notifikasi
-
-
-
-        lastMenuBackPressTime = now;
-
-
-
-        try { history.pushState({ isRoot: true, page: 'dashboard' }, ''); } catch(e) {}
-
-
-
-        showDoubleBackExitToast();
-
-
-
-      }
-
-
 
     });
 
